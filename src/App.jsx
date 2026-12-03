@@ -189,8 +189,11 @@ function App() {
     setSaving(true);
     try {
       if (!connected) throw new Error('Connect your GitHub repository in Settings before saving resources.');
-      const id = editing?.id || `resource-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-      let attachment = editing?.attachment || null;
+      // openAdd() uses a temporary { __new: true } marker. Only a real saved
+      // item is an edit; new resources must be prepended to the catalog.
+      const isEditing = Boolean(editing && !editing.__new);
+      const id = isEditing ? editing.id : `resource-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      let attachment = isEditing ? editing.attachment || null : null;
       if (formData.file) attachment = await uploadAsset(config, token.trim(), formData.file, id);
       const nextItem = {
         id,
@@ -204,11 +207,11 @@ function App() {
         attachment,
         updatedAt: new Date().toISOString()
       };
-      const nextItems = editing ? items.map(item => item.id === id ? nextItem : item) : [nextItem, ...items];
+      const nextItems = isEditing ? items.map(item => item.id === id ? nextItem : item) : [nextItem, ...items];
       await persistItems(nextItems);
       setResourceOpen(false);
       setEditing(null);
-      setToast(editing ? 'Resource updated in GitHub.' : 'Resource saved to GitHub.');
+      setToast(isEditing ? 'Resource updated in GitHub.' : 'Resource saved to GitHub.');
     } catch (error) {
       setToast(error.message || 'Could not save resource.');
     } finally { setSaving(false); }
