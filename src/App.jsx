@@ -63,8 +63,15 @@ function App() {
   const [items, setItems] = useState(demoItems);
   const [demoMode, setDemoMode] = useState(true);
   const [config, setConfig] = useState(() => {
-    try { return JSON.parse(localStorage.getItem(CONFIG_KEY)) || { owner: '', repo: '', branch: '' }; }
-    catch { return { owner: '', repo: '', branch: '' }; }
+    const defaults = { owner: 'Owaispathan-eng', repo: 'my-ai-vault-data', branch: '' };
+    try {
+      const saved = JSON.parse(localStorage.getItem(CONFIG_KEY)) || {};
+      return {
+        owner: saved.owner || defaults.owner,
+        repo: saved.repo || defaults.repo,
+        branch: saved.branch || defaults.branch
+      };
+    } catch { return defaults; }
   });
   const [token, setToken] = useState(() => sessionStorage.getItem(TOKEN_KEY) || '');
   const [connected, setConnected] = useState(false);
